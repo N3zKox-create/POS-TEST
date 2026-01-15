@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบ POS - Point of Sale</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8edf2 100%);
+            min-height: 100vh;
+        }
+
+        /* Header - แถบด้านบน */
+        .header {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-tab {
+            padding: 10px 25px;
+            border: none;
+            background: #f0f4f8;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover {
+            background: #e0e8f0;
+        }
+
+        .nav-tab.active {
+            background: #4a90e2;
+            color: white;
+        }
+
+        /* Container หลัก */
+        .container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ส่วนแสดงสินค้า - ด้านซ้าย */
+        .products-section {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #e0e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            padding: 10px 20px;
+            border: 2px solid #e0e8f0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .category-tab:hover {
+            background: #f0f4f8;
+        }
+
+        .category-tab.active {
+            background: #4a90e2;
+            color: white;
+            border-color: #4a90e2;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            max-height: 550px;
+            overflow-y: auto;
+        }
+
+        .product-card {
+            background: #f8fafc;
+            border: 2px solid #e0e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.2);
+            border-color: #4a90e2;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #e0e8f0;
+        }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            font-size: 16px;
+            color: #4a90e2;
+            font-weight: bold;
+        }
+
+        /* ตะกร้าสินค้า - ด้านขวา */
+        .cart-section {
+            width: 400px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-header {
+            font-size: 20px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e8f0;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 400px;
+            margin-bottom: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .cart-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: #4a90e2;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .qty-btn:hover {
+            background: #357abd;
+        }
+
+        .qty-number {
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .cart-summary {
+            border-top: 2px solid #e0e8f0;
+            padding-top: 15px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .summary-row.total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4a90e2;
+            margin-top: 10px;
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #16a34a;
+        }
+
+        .btn-secondary {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #dc2626;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .history-section {
+            display: none;
+        }
+
+        .history-section.active {
+            display: block;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .bill-list {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+
+        .bill-item {
+            padding: 20px;
+            border-bottom: 1px solid #e0e8f0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .bill-item:hover {
+            background: #f8fafc;
+        }
+
+        .bill-item:last-child {
+            border-bottom: none;
+        }
+
+        .bill-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .bill-number {
+            font-weight: bold;
+            color: #4a90e2;
+            font-size: 16px;
+        }
+
+        .bill-date {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .bill-customer {
+            color: #334155;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .bill-total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #22c55e;
+        }
+
+        .bill-details {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e8f0;
+            display: none;
+        }
+
+        .bill-item.expanded .bill-details {
+            display: block;
+        }
+
+        .bill-product {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .customer-input-section {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .customer-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e8f0;
+            border-radius: 6px;
+            font-size: 15px;
+            margin-top: 8px;
+        }
+
+        .customer-input:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+
+        .customer-label {
+            font-weight: 600;
+            color: #856404;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+
+        .stat-title {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        .stat-icon {
+            font-size: 40px;
+            float: right;
+        }
+
+        .best-sellers {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 20px;
+        }
+
+        .seller-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .empty-cart {
+            text-align: center;
+            color: #94a3b8;
+            padding: 40px;
+        }
+
+        .pos-section {
+            display: none;
+        }
+
+        .pos-section.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header - แถบด้านบน -->
+    <div class="header">
+        <div class="logo">🛒 ระบบ POS</div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('pos')">💳 ขายสินค้า</button>
+            <button class="nav-tab" onclick="showSection('dashboard')">📊 Dashboard</button>
+            <button class="nav-tab" onclick="showSection('history')">📋 ประวัติบิล</button>
+        </div>
+    </div>
+
+    <!-- หน้าขายสินค้า (POS) -->
+    <div class="pos-section active">
+        <div class="container">
+            <!-- ส่วนแสดงสินค้า -->
+            <div class="products-section">
+                <input type="text" class="search-bar" placeholder="🔍 ค้นหาสินค้า..." onkeyup="searchProducts(this.value)">
+                
+                <!-- แท็บหมวดหมู่ -->
+                <div class="category-tabs" id="categoryTabs">
+                    <button class="category-tab active" onclick="filterCategory('all')">🛒 ทั้งหมด</button>
+                    <button class="category-tab" onclick="filterCategory('meat')">🥩 เนื้อ</button>
+                    <button class="category-tab" onclick="filterCategory('pork')">🐷 หมู</button>
+                    <button class="category-tab" onclick="filterCategory('vegetable')">🥬 ผัก</button>
+                    <button class="category-tab" onclick="filterCategory('drink')">🥤 น้ำ</button>
+                    <button class="category-tab" onclick="filterCategory('dessert')">🍰 ของหวาน</button>
+                </div>
+                
+                <div class="products-grid" id="productsGrid">
+                    <!-- สินค้าตัวอย่าง -->
+                </div>
+            </div>
+
+            <!-- ตะกร้าสินค้า -->
+            <div class="cart-section">
+                <div class="cart-header">🛒 ตะกร้าสินค้า</div>
+                
+                <!-- ช่องกรอกชื่อลูกค้า -->
+                <div class="customer-input-section">
+                    <label class="customer-label">
+                        👤 ชื่อลูกค้า (ไม่บังคับ)
+                    </label>
+                    <input type="text" id="customerName" class="customer-input" placeholder="กรอกชื่อลูกค้า...">
+                </div>
+                
+                <div class="cart-items" id="cartItems">
+                    <div class="empty-cart">
+                        ยังไม่มีสินค้าในตะกร้า<br>
+                        กดเลือกสินค้าเพื่อเริ่มต้น
+                    </div>
+                </div>
+
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>ยอดรวม:</span>
+                        <span id="subtotal">0.00 ฿</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>ส่วนลด:</span>
+                        <span id="discount">0.00 ฿</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>ยอดสุทธิ:</span>
+                        <span id="total">0.00 ฿</span>
+                    </div>
+                </div>
+
+                <div class="cart-actions">
+                    <button class="btn btn-primary" onclick="checkout()">💰 ชำระเงิน</button>
+                    <button class="btn btn-secondary" onclick="clearCart()">🗑️ เคลียร์</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้า Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <div style="padding: 20px; max-width: 1400px; margin: 0 auto;">
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-title">ยอดขายวันนี้</div>
+                    <div class="stat-value" id="todaySales">0 ฿</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">🧾</div>
+                    <div class="stat-title">จำนวนบิล</div>
+                    <div class="stat-value" id="totalBills">0</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-title">สินค้าที่ขายไป</div>
+                    <div class="stat-value" id="itemsSold">0</div>
+                </div>
+            </div>
+
+            <div class="best-sellers">
+                <div class="section-title">🏆 สินค้าขายดี</div>
+                <div id="bestSellers">
+                    <div class="seller-item">
+                        <span>ยังไม่มีข้อมูล</span>
+                        <span style="font-weight: bold; color: #4a90e2;">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าประวัติบิล -->
+    <div class="history-section" id="historySection">
+        <div class="bill-list">
+            <div class="section-title">📋 ประวัติการขาย</div>
+            <div id="billHistory">
+                <div style="text-align: center; color: #94a3b8; padding: 40px;">
+                    ยังไม่มีประวัติการขาย
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลสินค้าตัวอย่าง (พร้อม URL รูปภาพ)
+        const products = [
+            // เนื้อ
+            { id: 1, name: 'เนื้อวัวสไลด์', price: 120, category: 'meat', image: 'https://images.unsplash.com/photo-1603048588665-791ca8aea617?w=400' },
+            { id: 2, name: 'เนื้อสันใน', price: 150, category: 'meat', image: 'https://images.unsplash.com/photo-1588347818036-4c0c5b8d0b3d?w=400' },
+            { id: 3, name: 'เนื้อสันนอก', price: 130, category: 'meat', image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=400' },
+            
+            // หมู
+            { id: 4, name: 'หมูสไลด์', price: 80, category: 'pork', image: 'https://images.unsplash.com/photo-1602470520998-f4a52199a3d6?w=400' },
+            { id: 5, name: 'หมูสามชั้น', price: 90, category: 'pork', image: 'https://images.unsplash.com/photo-1602470520998-f4a52199a3d6?w=400' },
+            { id: 6, name: 'สันคอหมู', price: 100, category: 'pork', image: 'https://images.unsplash.com/photo-1633694451195-5abb8a9c9b10?w=400' },
+            
+            // ผัก
+            { id: 7, name: 'ผักบุ้งจีน', price: 25, category: 'vegetable', image: 'https://images.unsplash.com/photo-1515543237350-b3eea1ec8082?w=400' },
+            { id: 8, name: 'คะน้า', price: 30, category: 'vegetable', image: 'https://images.unsplash.com/photo-1587735243615-c03f25aaff15?w=400' },
+            { id: 9, name: 'ผักกาดหอม', price: 20, category: 'vegetable', image: 'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=400' },
+            { id: 10, name: 'เห็ดหอม', price: 35, category: 'vegetable', image: 'https://images.unsplash.com/photo-150962985790-ae0caa4744fc?w=400' },
+            
+            // น้ำ
+            { id: 11, name: 'น้ำเปล่า', price: 10, category: 'drink', image: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400' },
+            { id: 12, name: 'โค้ก', price: 20, category: 'drink', image: 'https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400' },
+            { id: 13, name: 'น้ำส้ม', price: 25, category: 'drink', image: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400' },
+            { id: 14, name: 'ชาเขียว', price: 30, category: 'drink', image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400' },
+            
+            // ของหวาน
+            { id: 15, name: 'ไอศกรีม', price: 40, category: 'dessert', image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400' },
+            { id: 16, name: 'เค้ก', price: 65, category: 'dessert', image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400' },
+            { id: 17, name: 'โดนัท', price: 35, category: 'dessert', image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=400' },
+            { id: 18, name: 'ขนมปังเนย', price: 25, category: 'dessert', image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400' }
+        ];
+
+        let cart = [];
+        let stats = { sales: 0, bills: 0, items: 0 };
+        let currentCategory = 'all';
+        let billHistory = [];
+        let productSales = {};
+
+        // แสดงสินค้าทั้งหมด
+        function displayProducts(productsToShow = products) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = productsToShow.map(product => `
+                <div class="product-card" onclick="addToCart(${product.id})">
+                    <img src="${product.image}" alt="${product.name}" class="product-image" onerror="this.src='https://via.placeholder.com/150?text=No+Image'">
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">${product.price} ฿</div>
+                </div>
+            `).join('');
+        }
+
+        // กรองตามหมวดหมู่
+        function filterCategory(category) {
+            currentCategory = category;
+            
+            // อัพเดท active tab
+            const tabs = document.querySelectorAll('.category-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // กรองสินค้า
+            if (category === 'all') {
+                displayProducts(products);
+            } else {
+                const filtered = products.filter(p => p.category === category);
+                displayProducts(filtered);
+            }
+        }
+
+        // เพิ่มสินค้าในตะกร้า
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCart();
+        }
+
+        // อัพเดทตะกร้า
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<div class="empty-cart">ยังไม่มีสินค้าในตะกร้า<br>กดเลือกสินค้าเพื่อเริ่มต้น</div>';
+            } else {
+                cartItems.innerHTML = cart.map((item, index) => `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">${item.price} ฿</div>
+                        </div>
+                        <div class="cart-item-qty">
+                            <button class="qty-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                            <span class="qty-number">${item.quantity}</span>
+                            <button class="qty-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                        </div>
+                        <button class="delete-btn" onclick="removeItem(${index})">ลบ</button>
+                    </div>
+                `).join('');
+            }
+
+            updateSummary();
+        }
+
+        // เปลี่ยนจำนวนสินค้า
+        function updateQuantity(index, change) {
+            cart[index].quantity += change;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCart();
+        }
+
+        // ลบสินค้า
+        function removeItem(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        // อัพเดทยอดรวม
+        function updateSummary() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const discount = 0;
+            const total = subtotal - discount;
+
+            document.getElementById('subtotal').textContent = subtotal.toFixed(2) + ' ฿';
+            document.getElementById('discount').textContent = discount.toFixed(2) + ' ฿';
+            document.getElementById('total').textContent = total.toFixed(2) + ' ฿';
+        }
+
+        // ชำระเงิน
+        function checkout() {
+            if (cart.length === 0) {
+                alert('❌ ไม่มีสินค้าในตะกร้า');
+                return;
+            }
+
+            const customerName = document.getElementById('customerName').value.trim() || 'ลูกค้าทั่วไป';
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            // สร้างบิลใหม่
+            const bill = {
+                id: billHistory.length + 1,
+                customer: customerName,
+                date: new Date().toLocaleString('th-TH'),
+                items: [...cart],
+                total: total,
+                itemCount: itemCount
+            };
+
+            billHistory.unshift(bill);
+
+            // อัพเดทสถิติ
+            stats.sales += total;
+            stats.bills += 1;
+            stats.items += itemCount;
+
+            // อัพเดทยอดขายสินค้า
+            cart.forEach(item => {
+                if (!productSales[item.name]) {
+                    productSales[item.name] = 0;
+                }
+                productSales[item.name] += item.quantity;
+            });
+
+            alert(`✅ ชำระเงินสำเร็จ!\n\nลูกค้า: ${customerName}\nยอดชำระ: ${total.toFixed(2)} ฿\nจำนวนรายการ: ${itemCount} ชิ้น`);
+            
+            cart = [];
+            document.getElementById('customerName').value = '';
+            updateCart();
+            updateDashboard();
+        }
+
+        // เคลียร์ตะกร้า
+        function clearCart() {
+            if (cart.length === 0) return;
+            if (confirm('ต้องการเคลียร์สินค้าทั้งหมดในตะกร้า?')) {
+                cart = [];
+                updateCart();
+            }
+        }
+
+        // ค้นหาสินค้า
+        function searchProducts(query) {
+            if (query.trim() === '') {
+                // ถ้าไม่มีการค้นหา ให้แสดงตามหมวดหมู่ปัจจุบัน
+                if (currentCategory === 'all') {
+                    displayProducts(products);
+                } else {
+                    displayProducts(products.filter(p => p.category === currentCategory));
+                }
+            } else {
+                // ค้นหาในหมวดหมู่ปัจจุบัน
+                let searchBase = currentCategory === 'all' ? products : products.filter(p => p.category === currentCategory);
+                const filtered = searchBase.filter(p => 
+                    p.name.toLowerCase().includes(query.toLowerCase())
+                );
+                displayProducts(filtered);
+            }
+        }
+
+        // สลับหน้า
+        function showSection(section) {
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.querySelector('.pos-section').classList.remove('active');
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('historySection').classList.remove('active');
+
+            if (section === 'pos') {
+                document.querySelector('.pos-section').classList.add('active');
+            } else if (section === 'dashboard') {
+                document.getElementById('dashboard').classList.add('active');
+                updateDashboard();
+            } else if (section === 'history') {
+                document.getElementById('historySection').classList.add('active');
+                displayBillHistory();
+            }
+        }
+
+        // แสดงประวัติบิล
+        function displayBillHistory() {
+            const historyDiv = document.getElementById('billHistory');
+            
+            if (billHistory.length === 0) {
+                historyDiv.innerHTML = '<div style="text-align: center; color: #94a3b8; padding: 40px;">ยังไม่มีประวัติการขาย</div>';
+                return;
+            }
+
+            historyDiv.innerHTML = billHistory.map(bill => `
+                <div class="bill-item" onclick="toggleBillDetails(${bill.id})">
+                    <div class="bill-header">
+                        <div class="bill-number">🧾 บิลที่ ${bill.id}</div>
+                        <div class="bill-date">📅 ${bill.date}</div>
+                    </div>
+                    <div class="bill-customer">👤 ${bill.customer}</div>
+                    <div class="bill-total">💰 ${bill.total.toFixed(2)} ฿</div>
+                    <div class="bill-details" id="bill-details-${bill.id}">
+                        <strong>รายการสินค้า:</strong>
+                        ${bill.items.map(item => `
+                            <div class="bill-product">
+                                <span>${item.name} x ${item.quantity}</span>
+                                <span>${(item.price * item.quantity).toFixed(2)} ฿</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // แสดง/ซ่อนรายละเอียดบิล
+        function toggleBillDetails(billId) {
+            const billElement = event.currentTarget;
+            billElement.classList.toggle('expanded');
+        }
+
+        // อัพเดท Dashboard
+        function updateDashboard() {
+            document.getElementById('todaySales').textContent = stats.sales.toLocaleString() + ' ฿';
+            document.getElementById('totalBills').textContent = stats.bills;
+            document.getElementById('itemsSold').textContent = stats.items;
+
+            // แสดงสินค้าขายดี
+            const bestSellersDiv = document.getElementById('bestSellers');
+            const sortedProducts = Object.entries(productSales)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            if (sortedProducts.length === 0) {
+                bestSellersDiv.innerHTML = '<div class="seller-item"><span>ยังไม่มีข้อมูล</span><span style="font-weight: bold; color: #4a90e2;">-</span></div>';
+            } else {
+                bestSellersDiv.innerHTML = sortedProducts.map(([name, count]) => `
+                    <div class="seller-item">
+                        <span>${name}</span>
+                        <span style="font-weight: bold; color: #4a90e2;">${count} ชิ้น</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // เริ่มต้นแสดงสินค้า
+        displayProducts();
+    </script>
+</body>
+</html>
